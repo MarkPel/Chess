@@ -263,7 +263,8 @@ def liftedLegalMoves(where):
 	print(moveLights)
 	dropped = int(input("enter piece to be placed: "))
 	boardState[dropped] = boardState[where]
-	boardState[where] = ""
+	if where != dropped:
+		boardState[where] = ""
 	checkerReset = ledToSend(boardLight64)
 	print(checkerReset)
 	print(boardState)
