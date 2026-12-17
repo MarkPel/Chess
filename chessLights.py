@@ -9,15 +9,21 @@ yellow :str = "FFFF00"
 white :str = "FFFFFF"
 black :str = "000000"
 
+
+
 # From HEX RGB color format to a [255, 255, 255] format
 def toHex (color):
 	return [int(color[i:i + 2], 16) for i in range(0, len(color), 2)]
+
+
 	
 capture = toHex(red)
 move = toHex(yellow)
 lift = toHex(green)
 sqblack = toHex(black)
 sqwhite = toHex(white)
+
+
 
 # The 64 square arangment of the classic checker board style
 def lightCheckerBoard64():
@@ -46,6 +52,8 @@ def lightCheckerBoard64():
 			else:	
 				board[i] = sqwhite
 	return board
+
+
 
 # Doubles the 64 array to 128
 def ledToSend(array):
@@ -77,15 +85,9 @@ def ledToSend(array):
 			led128[183-i] = array[i]
 	return led128
 
+
+
 # Algebraic notation converted to the index number needed
-#
-# CRASH FIX: this used to read square[0] and square[1] without checking
-# them. A string shorter than 2 characters (e.g. "e") raised IndexError,
-# and a non-digit rank (e.g. "ex") raised ValueError from int(). Any
-# unknown file letter (e.g. "z9") also silently became file "a".
-#
-# Now the input is checked first. A bad square returns None instead of
-# crashing, so whoever calls this must check for None before using it.
 def location(square):
 	files = "abcdefgh"
 	ranks = "12345678"
@@ -102,6 +104,8 @@ def location(square):
 	index :int = int(rankDigit) - 1       # rank 1 = row 0 ... rank 8 = row 7
 	index = index * 8 + alg
 	return index
+
+
 
 # Standard starting position of the chess pieces	
 def defaultBoard():
@@ -124,8 +128,8 @@ def defaultBoard():
 	#pieceLocation[15] = "wP"
 	
 	#Test Pieces
-	pieceLocation[40] = "wR"
-	#pieceLocation[31] = "bP"
+	pieceLocation[63] = "wK"
+	pieceLocation[28] = "bB"
 	
 	#pieceLocation[63] = "bR"
 	#pieceLocation[62] = "bN"
@@ -134,7 +138,7 @@ def defaultBoard():
 	#pieceLocation[59] = "bQ"
 	#pieceLocation[58] = "bB"
 	#pieceLocation[57] = "bN"
-	pieceLocation[56] = "bR"
+	#pieceLocation[56] = "bR"
 	#pieceLocation[55] = "bP"
 	#pieceLocation[54] = "bP"
 	#pieceLocation[53] = "bP"
@@ -176,14 +180,7 @@ def colorChecker(name):
 	pieceCharacter = name[0]
 	return pieceCharacter
 
-# CRASH FIX: the program used int(input(...)) directly. That crashed with
-# ValueError on anything that isn't a whole number ("abc", "", "4.5") and
-# with IndexError on numbers above 63. Negative numbers didn't crash, but
-# Python lists accept them and count from the end, so -1 quietly meant
-# square 63.
-#
-# This helper keeps asking until it gets a whole number from 0 to 63, so
-# every caller can trust the value is a real square on the board.
+
 def askSquare(prompt):
 	while True:
 		answer = input(prompt).strip()
@@ -196,6 +193,8 @@ def askSquare(prompt):
 			return square
 		print("That square is off the board. Please enter 0 to 63.")
 
+
+
 #Fuck
 def liftedLegalMoves(where):
 	legalMoves = [sqblack for _ in range(64)]
@@ -206,20 +205,13 @@ def liftedLegalMoves(where):
 	boardTopEdge = [56, 57, 58, 59, 60, 61, 62 ,63]
 	boardBottomEdge = [0, 1, 2, 3, 4, 5, 6, 7]
 
-	# CRASH FIX: lifting an empty square made piece == "", and the very
-	# next line, piece[1], raised IndexError. An empty square has no
-	# moves, so stop here. The caller (bottom of the file) also refuses
-	# empty squares, but this guard keeps the function safe on its own.
+	
 	if piece == "":
 		print("There is no piece on square", where)
 		return
 
-	#White Pawn
+	#Pawn
 	if piece[1] == "P":
-		# CRASH FIX: a white pawn on the top row (56-63) has no square in
-		# front of it. where + 8, where + 7 and where + 9 are all past 63,
-		# so pieceIdentify() raised IndexError. Skip the pawn's moves when
-		# it's on the top row. (Promotion will handle that row later.)
 		if piece[0] == "w" and where not in boardTopEdge:
 			if pieceIdentify(where + 8) == "":
 				legalMoves[where + 8] = move
@@ -235,11 +227,7 @@ def liftedLegalMoves(where):
 					if colorChecker(pieceIdentify(where + 9)) == "b":
 						legalMoves[where + 9] = capture						
 	
-	#Black Pawn
-		# Same problem mirrored for black: on the bottom row (0-7),
-		# where - 8, where - 9 and where - 7 are negative. That didn't
-		# crash, because negative list indexes count from the end, but it
-		# lit up squares on the opposite side of the board. Skip it.
+	#Black Pawn		
 		if piece[0] == "b" and where not in boardBottomEdge:
 			if pieceIdentify(where - 8) == "":
 				legalMoves[where - 8] = move
@@ -255,90 +243,575 @@ def liftedLegalMoves(where):
 					if colorChecker(pieceIdentify(where - 7)) == "w":
 						legalMoves[where - 7] = capture	
 	
-	#white Rook
+	#Rook
 	if piece[1] == "R":
-		upCounter :int= 0
-		leftCounter = 0
-		rightCounter = 0
-		downCounter = 0
+		#UP ---------------------------------------------
+		square = where
+		while square not in boardTopEdge:
+			square = square + 8
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		
+		#LEFT
+		square = where
+		while square not in boardLeftEdge:
+			square -= 1
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
 
-		if piece[0] == "w":
-			#UP ---------------------------------------------
-			if where not in boardTopEdge:
-				for upCounter in range(8):
-					if pieceIdentify((upCounter + 1)*8 + where) != "":
-						if colorChecker(pieceIdentify((upCounter + 1)*8 + where)) == "b":
-							legalMoves[(upCounter + 1)*8 + where] = capture
-							break
-						else:
-							break
-					else:
-						legalMoves[(upCounter + 1)*8 + where] = move
-						if ((upCounter + 1)*8 + where) in boardTopEdge:
-							break
+		#RIGHT
+		square = where
+		while square not in boardRightEdge:
+			square += 1
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+			
+		#DOWN
+		square = where
+		while square not in boardBottomEdge:
+			square = square - 8
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+	
+	#Knight
+	if piece[1] == "N":
+		square = where
+		jumps = [-17, -15, -10, -6, 6, 10, 15, 17]
+		
+		nLeftEdge = [17, 25, 33, 41]
+		nRightEdge = [22, 30, 38, 46]
+		nTopEdge = [50, 51, 52, 53]
+		nBottomEdge = [10, 11, 12, 13]
+		
+		nBoardLeft = [16, 24, 32, 40]
+		nBoardRight = [23, 31, 39, 47]
+		nBoardTop = [58, 59, 60, 61]
+		nBoardBottom = [2, 3, 4, 5]
+		
+		nBottomLeft = [0, 1, 8]
+		nBottomRight = [6, 7, 15]
+		nTopLeft = [48, 56, 57]
+		nTopRight = [55, 62, 63]
+		
+		centerSquares = [18, 19, 20, 21, 26, 27, 28, 29, 34, 35, 36, 37, 42, 43, 44, 45]
+		
+		for i in range(len(jumps)):			
+			if square in centerSquares:
+				if pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			
+			#Center Edge Squares
+			elif square in nLeftEdge:
+				if i in {2, 4}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square in nRightEdge:
+				if i in {3, 5}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square in nTopEdge:
+				if i in {6, 7}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square in nBottomEdge:
+				if i in {0, 1}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+									
+			#Board Edge Squares
+			elif square in nBoardLeft:
+				if i in {0, 2, 4, 6}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square in nBoardRight:
+				if i in {1, 3, 5, 7}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square in nBoardBottom:
+				if i in {0, 1, 2, 3}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square in nBoardTop:
+				if i in {4, 5, 6, 7}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			
+			
+			#Center Corners
+			elif square == 9:
+				if i in {0, 1, 2, 4}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square == 14:
+				if i in {0, 1, 3, 5}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square == 49:
+				if i in {2, 4, 6, 7}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			elif square == 54:
+				if i in {3, 5, 6, 7}:
+					continue
+				elif pieceIdentify(square + jumps[i]) == "":
+					legalMoves[square + jumps[i]] = move
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					legalMoves[square + jumps[i]] = capture
+			
+			#Board Corners
+			elif square in nBottomLeft:
+				if i in {0, 1, 2, 4}:
+					continue
+				if square == 0:
+					if i in {3, 6}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 1:
+					if i in {3}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 8:
+					if i in {6}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+			
+			elif square in nBottomRight:
+				if i in {0, 1, 3, 5}:
+					continue
+				if square == 7:
+					if i in {2, 7}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 6:
+					if i in {2}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 15:
+					if i in {7}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+			
+			elif square in nTopLeft:
+				if i in {2, 4, 6, 7}:
+					continue
+				if square == 56:
+					if i in {0, 5}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 48:
+					if i in {0}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 57:
+					if i in {5}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+			elif square in nTopRight:
+				if i in {3, 5, 6, 7}:
+					continue
+				if square == 63:
+					if i in {1, 4}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 62:
+					if i in {4}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+				if square == 55:
+					if i in {1}:
+						continue
+					elif pieceIdentify(square + jumps[i]) == "":
+						legalMoves[square + jumps[i]] = move
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+						legalMoves[square + jumps[i]] = capture
+								
+	#Bishop
+	if piece[1] == "B":
+		bBottomRight = [0, 1, 2, 3, 4, 5, 6, 7, 15, 23, 31, 39, 47, 55, 63]
+		bBottomLeft = [0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 24, 32, 40, 48, 56]
+		bTopRight = [7, 15, 23, 31, 39, 47, 55, 56, 57, 58, 59, 60, 61, 62 ,63]
+		bTopLeft = [0, 8, 16, 24, 32, 40, 48, 56, 57, 58, 59, 60, 61, 62 ,63]
+		
+		square = where
+		while square not in bBottomRight:
+			square = square -7
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break	
+		square = where
+		while square not in bBottomLeft:
+			square = square -9
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		square = where
+		while square not in bTopRight:
+			square = square +9
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		square = where
+		while square not in bTopLeft:
+			square = square +7
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		
+	#Queen
+	if piece[1] == "Q":
+		bBottomRight = [0, 1, 2, 3, 4, 5, 6, 7, 15, 23, 31, 39, 47, 55, 63]
+		bBottomLeft = [0, 1, 2, 3, 4, 5, 6, 7, 8, 16, 24, 32, 40, 48, 56]
+		bTopRight = [7, 15, 23, 31, 39, 47, 55, 56, 57, 58, 59, 60, 61, 62 ,63]
+		bTopLeft = [0, 8, 16, 24, 32, 40, 48, 56, 57, 58, 59, 60, 61, 62 ,63]
+		
+		#Diagonal Bottom Right
+		square = where
+		while square not in bBottomRight:
+			square = square -7
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break	
+		
+		#Diagonal Bottom Left
+		square = where
+		while square not in bBottomLeft:
+			square = square -9
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		square = where
+		
+		#Diagonal Top Right
+		while square not in bTopRight:
+			square = square +9
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		square = where
+		
+		#Diagonal Top Left
+		while square not in bTopLeft:
+			square = square +7
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		
+		#UP 
+		square = where
+		while square not in boardTopEdge:
+			square = square + 8
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+		
+		#LEFT
+		square = where
+		while square not in boardLeftEdge:
+			square -= 1
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
 
-			# CRASH FIX: LEFT and RIGHT were copied from the pawn capture
-			# code, so they looked at where + 7 and where + 9. Those are
-			# the diagonal squares one row up, not the squares beside
-			# the rook. On the top row (56-63) they are past 63, so a
-			# white rook there raised IndexError (e.g. 56 + 9 = 65).
-			#
-			# A rook slides sideways along its own row, one square at a
-			# time (where - 1 for left, where + 1 for right). It keeps
-			# going until it hits the edge of the board or a piece. It can
-			# capture a black piece but stops in front of a white one.
-			# The edge check runs before each step, so the index never
-			# leaves the rook's row and can't go off the board.
-
-			#LEFT
-			square = where
-			while square not in boardLeftEdge:
-				square -= 1
+		#RIGHT
+		square = where
+		while square not in boardRightEdge:
+			square += 1
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+			
+		#DOWN
+		square = where
+		while square not in boardBottomEdge:
+			square = square - 8
+			target = pieceIdentify(square)
+			if target == "":
+				legalMoves[square] = move
+				continue
+			if colorChecker(target) != piece[1]:
+				legalMoves[square] = capture
+			break
+	
+	#King
+	if piece[1] == "K":
+		kMove = [-9, -8, -7, -1, 1, 7, 8, 9]
+		notCenter = [0, 1, 2, 3, 4, 5, 6, 7, 8, 15, 16, 23, 24, 31, 32, 39, 40, 47, 48, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+		kLeftEdge = [8, 16, 24, 32, 40, 48]
+		kRightEdge = [15, 23, 31, 39, 47, 55]
+		kBottomEdge = [1, 2, 3, 4, 5, 6]
+		kTopEdge = [57, 58, 59, 60, 61, 62]
+		
+		if where not in notCenter:
+			for i in range(8):
+				square = where
+				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move
-					continue
-				if colorChecker(target) == "b":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
 					legalMoves[square] = capture
-				break
-
-			#RIGHT
-			square = where
-			while square not in boardRightEdge:
-				square += 1
+		elif where in kLeftEdge:
+			for i in range(8):
+				if i in {0, 3, 5}:
+					continue
+				square = where
+				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move
-					continue
-				if colorChecker(target) == "b":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
 					legalMoves[square] = capture
-				break
-			#DOWN
-	#White Knight
+		elif where in kRightEdge:
+			for i in range(8):
+				if i in {2, 4, 7}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+		elif where in kBottomEdge:
+			for i in range(8):
+				if i in {0, 1, 2}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+		elif where in kTopEdge:
+			for i in range(8):
+				if i in {5, 6, 7}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+					
+		elif where == 0:
+			for i in range(8):
+				if i in {0, 1, 2, 3, 5}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+		elif where == 7:
+			for i in range(8):
+				if i in {0, 1, 2, 4, 7}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+		elif where == 56:
+			for i in range(8):
+				if i in {0, 3, 5, 6, 7}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+		elif where == 63:
+			for i in range(8):
+				if i in {2, 4, 5, 6, 7}:
+					continue
+				square = where
+				square = square + kMove[i]
+				target = pieceIdentify(square)
+				if target == "":
+					legalMoves[square] = move					
+				elif colorChecker(target) != piece[1]:
+					legalMoves[square] = capture
+					
 	
-	#White Bishop
-	
-	#White Queen
-	
-	#white King
 	
 	moveLights = ledToSend(legalMoves)
-	print(moveLights)
-	# CRASH FIX: askSquare() replaces int(input(...)). A typo or a
-	# number above 63 used to crash on the next line.
+	neatPrint128(moveLights)
+	
 	dropped = askSquare("enter piece to be placed: ")
 	boardState[dropped] = boardState[where]
-	boardState[where] = ""
+	if dropped != where:
+		lastMoved = where
+		boardState[where] = ""
 	checkerReset = ledToSend(boardLight64)
-	print(checkerReset)
-	print(boardState)
+	neatPrint128(checkerReset)
+	neatPrint64(boardState)
 	
+
+
+def neatPrint64(array):
+	print(array[56:64])
+	print(array[48:56])
+	print(array[40:48])
+	print(array[32:40])
+	print(array[24:32])
+	print(array[16:24])
+	print(array[8:16])
+	print(array[0:8])		
 	
+def neatPrint128(array):
+	print(array[112:120])
+	print(array[96:104])
+	print(array[80:88])
+	print(array[64:72])
+	print(array[48:56])
+	print(array[32:40])
+	print(array[16:24])
+	print(array[0:8])
+		
 	
-print(boardState)			
-# CRASH FIX: askSquare() makes sure the input is a number from 0 to 63.
-# The loop also refuses empty squares, which used to crash
-# liftedLegalMoves() with an IndexError.
+neatPrint64(boardState)			
+
+
 lifted = askSquare("enter piece to be lifted: ")
 while pieceIdentify(lifted) == "":
 	print("There is no piece on that square. Pick a square with a piece.")
@@ -350,4 +823,4 @@ liftedLegalMoves(lifted)
 #print(testarray64)
 #testarray128 = ledToSend(testarray64)
 #print(testarray128)				
-		
+print("the last moved piece was ", lastMoved)		
