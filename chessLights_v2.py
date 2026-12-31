@@ -240,8 +240,9 @@ def liftedLegalMoves(where, turn, past):
 	if piece[1] == "P":
 		if piece[0] == "w" and where not in boardTopEdge:
 			if pieceIdentify(where + 8) == "":
-				legalMoves[where + 8] = move
-				if 7 < where < 17 :
+				if kingCheck(where, where+8, boardState):
+					legalMoves[where + 8] = move
+				if 7 < where < 16 :
 					if pieceIdentify(where + 16) == "":
 						if kingCheck(where, where+16, boardState):
 							legalMoves[where + 16] = move
@@ -259,7 +260,7 @@ def liftedLegalMoves(where, turn, past):
 	#Black Pawn		
 		if piece[0] == "b" and where not in boardBottomEdge:
 			if pieceIdentify(where - 8) == "":
-				if kingCheck(where, where-16, boardState):
+				if kingCheck(where, where-8, boardState):
 					legalMoves[where - 8] = move
 				if 47 < where < 56 :
 					if pieceIdentify(where - 16) == "":
