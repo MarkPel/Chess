@@ -116,10 +116,11 @@ def indexToAlg(index):
 # Standard starting position of the chess pieces	
 def defaultBoard():
 	pieceLocation = ["" for _ in range(64)]
-	'''
+	
 	#Test Pieces
 	pieceLocation[60] = "bK"
 	pieceLocation[52] = "bR"
+	pieceLocation[53] = "bR"
 	pieceLocation[4] = "wK"
 	pieceLocation[12] = "wR"
 	
@@ -159,7 +160,7 @@ def defaultBoard():
 	pieceLocation[50] = "bP"
 	pieceLocation[49] = "bP"
 	pieceLocation[48] = "bP"
-	
+	'''
 	return pieceLocation
 
 # Initializing the board lighting. Probably would be easier as a single function	
@@ -169,11 +170,11 @@ boardLight128 = ledToSend(boardLight64)
 boardState = defaultBoard()
 
 #Just in case it is needed
-def kingLocation(piece):
+def kingLocation(piece, board):
 	place :int
 	
-	for i in range(len(boardState)):
-		if boardState[i] == piece:
+	for i in range(len(board)):
+		if board[i] == piece:
 			place = i
 			return place
 
@@ -286,7 +287,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -300,7 +301,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -314,7 +315,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -328,7 +329,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -360,7 +361,7 @@ def liftedLegalMoves(where, turn, past):
 				if pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			
@@ -371,7 +372,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square in nRightEdge:
@@ -380,7 +381,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square in nTopEdge:
@@ -389,7 +390,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square in nBottomEdge:
@@ -398,7 +399,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 									
@@ -409,7 +410,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square in nBoardRight:
@@ -418,7 +419,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square in nBoardBottom:
@@ -427,7 +428,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square in nBoardTop:
@@ -436,7 +437,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			
@@ -448,7 +449,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square == 14:
@@ -457,7 +458,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square == 49:
@@ -466,7 +467,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			elif square == 54:
@@ -475,7 +476,7 @@ def liftedLegalMoves(where, turn, past):
 				elif pieceIdentify(square + jumps[i]) == "":
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = move
-				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+				elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 					if kingCheck(where, square + jumps[i], boardState):
 						legalMoves[square + jumps[i]] = capture
 			
@@ -489,7 +490,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 1:
@@ -498,7 +499,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 8:
@@ -507,7 +508,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 			
@@ -520,7 +521,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 6:
@@ -529,7 +530,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 15:
@@ -538,7 +539,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 			
@@ -551,7 +552,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 48:
@@ -560,7 +561,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 57:
@@ -569,7 +570,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 			elif square in nTopRight:
@@ -581,7 +582,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 62:
@@ -590,7 +591,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 				if square == 55:
@@ -599,7 +600,7 @@ def liftedLegalMoves(where, turn, past):
 					elif pieceIdentify(square + jumps[i]) == "":
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = move
-					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[1]:
+					elif colorChecker(pieceIdentify(square +jumps[i])) != piece[0]:
 						if kingCheck(where, square + jumps[i], boardState):
 							legalMoves[square + jumps[i]] = capture
 								
@@ -618,7 +619,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break	
@@ -630,7 +631,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):	
 					legalMoves[square] = capture
 			break
@@ -642,7 +643,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -654,7 +655,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -674,7 +675,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break	
@@ -686,7 +687,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):	
 					legalMoves[square] = capture
 			break
@@ -698,7 +699,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -710,7 +711,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -724,7 +725,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -738,7 +739,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -752,7 +753,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -766,7 +767,7 @@ def liftedLegalMoves(where, turn, past):
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = move
 				continue
-			if colorChecker(target) != piece[1]:
+			if colorChecker(target) != piece[0]:
 				if kingCheck(where, square, boardState):
 					legalMoves[square] = capture
 			break
@@ -786,9 +787,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where in kLeftEdge:
 			for i in range(8):
 				if i in {0, 3, 5}:
@@ -797,9 +800,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where in kRightEdge:
 			for i in range(8):
 				if i in {2, 4, 7}:
@@ -808,9 +813,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where in kBottomEdge:
 			for i in range(8):
 				if i in {0, 1, 2}:
@@ -819,9 +826,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where in kTopEdge:
 			for i in range(8):
 				if i in {5, 6, 7}:
@@ -830,9 +839,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 					
 		elif where == 0:
 			for i in range(8):
@@ -842,9 +853,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where == 7:
 			for i in range(8):
 				if i in {0, 1, 2, 4, 7}:
@@ -853,9 +866,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where == 56:
 			for i in range(8):
 				if i in {0, 3, 5, 6, 7}:
@@ -864,9 +879,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 		elif where == 63:
 			for i in range(8):
 				if i in {2, 4, 5, 6, 7}:
@@ -875,9 +892,11 @@ def liftedLegalMoves(where, turn, past):
 				square = square + kMove[i]
 				target = pieceIdentify(square)
 				if target == "":
-					legalMoves[square] = move					
-				elif colorChecker(target) != piece[1]:
-					legalMoves[square] = capture
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = move					
+				elif colorChecker(target) != piece[0]:
+					if kingCheck(where, square, boardState):
+						legalMoves[square] = capture
 					
 	
 	neatPrint64(legalMoves)
@@ -1499,6 +1518,7 @@ def kingCheck(lifted, testsquare, board):
 	tempState[testsquare] = tempState[lifted]
 	tempState[lifted] = ""
 	
+	
 	boardLeftEdge = [0, 8, 16, 24, 32, 40, 48, 56]
 	boardRightEdge = [7, 15, 23, 31, 39, 47, 55, 63]
 	boardTopEdge = [56, 57, 58, 59, 60, 61, 62 ,63]
@@ -1590,7 +1610,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				
@@ -1602,7 +1622,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 
@@ -1614,7 +1634,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 					
@@ -1626,7 +1646,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 			
@@ -1639,7 +1659,7 @@ def kingCheck(lifted, testsquare, board):
 					if square in centerSquares:
 						if testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					
 					#Center Edge Squares
@@ -1648,28 +1668,28 @@ def kingCheck(lifted, testsquare, board):
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square in nRightEdge:
 						if i in {3, 5}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square in nTopEdge:
 						if i in {6, 7}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square in nBottomEdge:
 						if i in {0, 1}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 											
 					#Board Edge Squares
@@ -1678,28 +1698,28 @@ def kingCheck(lifted, testsquare, board):
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square in nBoardRight:
 						if i in {1, 3, 5, 7}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square in nBoardBottom:
 						if i in {0, 1, 2, 3}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square in nBoardTop:
 						if i in {4, 5, 6, 7}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					
 					
@@ -1709,28 +1729,28 @@ def kingCheck(lifted, testsquare, board):
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square == 14:
 						if i in {0, 1, 3, 5}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square == 49:
 						if i in {2, 4, 6, 7}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					elif square == 54:
 						if i in {3, 5, 6, 7}:
 							continue
 						elif testpieceIdentify(square + jumps[i], tempState) == "":
 							legalMoves[square + jumps[i]] = move
-						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+						elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 							legalMoves[square + jumps[i]] = capture
 					
 					#Board Corners
@@ -1742,21 +1762,21 @@ def kingCheck(lifted, testsquare, board):
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 1:
 							if i in {3}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 8:
 							if i in {6}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 					
 					elif square in nBottomRight:
@@ -1767,21 +1787,21 @@ def kingCheck(lifted, testsquare, board):
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 6:
 							if i in {2}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 15:
 							if i in {7}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 					
 					elif square in nTopLeft:
@@ -1792,21 +1812,21 @@ def kingCheck(lifted, testsquare, board):
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 48:
 							if i in {0}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 57:
 							if i in {5}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 					elif square in nTopRight:
 						if i in {3, 5, 6, 7}:
@@ -1816,21 +1836,21 @@ def kingCheck(lifted, testsquare, board):
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 62:
 							if i in {4}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 						if square == 55:
 							if i in {1}:
 								continue
 							elif testpieceIdentify(square + jumps[i], tempState) == "":
 								legalMoves[square + jumps[i]] = move
-							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[1]:
+							elif colorChecker(testpieceIdentify(square + jumps[i], tempState)) != piece[0]:
 								legalMoves[square + jumps[i]] = capture
 										
 			#Bishop
@@ -1844,7 +1864,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break	
 				square = where
@@ -1854,7 +1874,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				square = where
@@ -1864,7 +1884,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				square = where
@@ -1874,7 +1894,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				
@@ -1889,7 +1909,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break	
 				square = where
@@ -1899,7 +1919,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				square = where
@@ -1909,7 +1929,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				square = where
@@ -1919,7 +1939,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				
@@ -1931,7 +1951,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 				
@@ -1943,7 +1963,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 
@@ -1955,7 +1975,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 					
@@ -1967,7 +1987,7 @@ def kingCheck(lifted, testsquare, board):
 					if target == "":
 						legalMoves[square] = move
 						continue
-					if colorChecker(target) != piece[1]:
+					if colorChecker(target) != piece[0]:
 						legalMoves[square] = capture
 					break
 			
@@ -1982,7 +2002,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where in kLeftEdge:
 					for i in range(8):
@@ -1993,7 +2013,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where in kRightEdge:
 					for i in range(8):
@@ -2004,7 +2024,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where in kBottomEdge:
 					for i in range(8):
@@ -2015,7 +2035,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where in kTopEdge:
 					for i in range(8):
@@ -2026,7 +2046,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 							
 				elif where == 0:
@@ -2038,7 +2058,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where == 7:
 					for i in range(8):
@@ -2049,7 +2069,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where == 56:
 					for i in range(8):
@@ -2060,7 +2080,7 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 				elif where == 63:
 					for i in range(8):
@@ -2071,11 +2091,11 @@ def kingCheck(lifted, testsquare, board):
 						target = testpieceIdentify(square, tempState)
 						if target == "":
 							legalMoves[square] = move					
-						elif colorChecker(target) != piece[1]:
+						elif colorChecker(target) != piece[0]:
 							legalMoves[square] = capture
 
-	whiteKing = kingLocation("wK")
-	blackKing = kingLocation("bK")
+	whiteKing = kingLocation("wK", tempState)
+	blackKing = kingLocation("bK", tempState)
 	
 	if colorChecker(pieceID) == "w":
 		if legalMoves[whiteKing] == capture:
@@ -2104,8 +2124,8 @@ while True:
 	#whiteAttack, blackAttack = dangerSquares(boardState)
 	#neatPrint64(whiteAttack)
 	#neatPrint64(blackAttack)
-	whiteKing = kingLocation("wK")
-	blackKing = kingLocation("bK")
+	#whiteKing = kingLocation("wK")
+	#blackKing = kingLocation("bK")
 	'''
 	if whiteAttack[blackKing] == capture:
 		#asdfs
