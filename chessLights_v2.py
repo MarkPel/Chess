@@ -901,8 +901,6 @@ def liftedLegalMoves(where, turn, past):
 	
 	neatPrint64(legalMoves)
 	
-	kingCheck(where, where+1, boardState)
-	
 
 	moveLights = ledToSend(legalMoves)
 	
